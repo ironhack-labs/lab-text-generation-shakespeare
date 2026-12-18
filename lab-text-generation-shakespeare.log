@@ -1,0 +1,85 @@
+0.0 s | setup | log started
+5.4 s | imports | tensorflow 2.22.0 loaded and random seed set to 42
+6.4 s | load data | 2634 lines and 2321 have text and about 17698 words
+6.4 s | tokenizer | 3374 different words found
+6.5 s | vocabulary | total_words is 3375
+6.5 s | n gram sequences | 15484 training sequences built
+6.5 s | padding | max_sequence_len is 11 and the table has shape (15484, 11)
+6.6 s | predictors and labels | predictors (15484, 10) and labels (15484,)
+6.9 s | one hot | labels have shape (15484, 3375) and need 418 mb of memory
+7.2 s | model | bidirectional lstm model built
+7.2 s | compile | categorical crossentropy and adam with default learning rate 0.001
+7.3 s | model summary | 6666487 parameters
+1869.7 s | training | 50 epochs in 1862.4 s and final accuracy 0.1486 and final loss 4.4105
+1870.2 s | plots | accuracy went from 0.021 to 0.1486 and loss from 6.919 to 4.41
+1873.6 s | generate | seed shall i compare thee to copy share 0.0 and unique word share 1.0
+1874.8 s | generate | seed my love is like the copy share 0.0 and unique word share 0.95
+1876.0 s | generate | seed when i look at the stars copy share 0.0 and unique word share 0.85
+1877.2 s | generate | seed my love for data is copy share 0.0 and unique word share 0.75
+1877.5 s | next word | most likely word is my with probability 0.383
+
+========== summary ==========
+
+--- parameters ---
+tokenizer | keras defaults | lower case and punctuation removed | vocabulary 3375 incl padding
+sequences | n grams per line | 15484 | padding pre | max_sequence_len 11
+model | embedding 100 | bidirectional lstm 150 with return_sequences | dropout 0.2 | lstm 100 | dense 1687 relu with l2 0.01 | dense 3375 softmax
+model size | 6666487 parameters
+compile | categorical crossentropy | adam learning rate 0.001 | metric accuracy
+training | epochs 50 | batch size 32 | no validation split | seed 42
+generation | greedy argmax | 20 new words per seed
+
+--- methods ---
+1 tokenize the text | why: networks need numbers
+2 n gram sequences and left padding | why: many training examples per line and equal length
+3 split into predictors and label and one hot encode | why: input and answer for a classifier over all words
+4 embedding and bidirectional lstm and lstm and dense | why: learn word vectors and word order
+5 train with adam for 50 epochs | why: learn the next word
+6 plot accuracy and loss | why: check if the model is learning
+7 generate word by word with argmax | why: use the model as a text writer
+8 check copy share and unique word share | why: separate memory from new text
+
+--- datasets ---
+sonnets.txt | shakespeare sonnets | 2634 lines | 2321 lines with text | about 17698 words | 3374 different words
+
+--- compute ---
+cpu cores 2 | ram 16.9 gb | no gpu found so training ran on the cpu
+platform Linux-6.18.44-fc-v2836-x86_64-with-glibc2.39
+python 3.13.18 | tensorflow 2.22.0 | keras 3.16.0
+
+--- time ---
+finished 2026-12-18 10:05:50
+wall time 1877.5 s | training time 1862.4 s | cpu time 2350.5 s
+
+--- result ---
+epoch 1 | accuracy 2.1 percent | loss 6.919
+epoch 10 | accuracy 3.91 percent | loss 5.775
+epoch 20 | accuracy 5.48 percent | loss 5.382
+epoch 30 | accuracy 7.82 percent | loss 4.996
+epoch 40 | accuracy 11.19 percent | loss 4.664
+epoch 50 | accuracy 14.86 percent | loss 4.41
+seed | shall i compare thee to | copy share 0.0 | unique word share 1.0
+text | shall i compare thee to my love and shown i'll rest world is seen be mansion quite gone are lies days ' than thy mind
+seed | my love is like the | copy share 0.0 | unique word share 0.95
+text | my love is like the morning part of me be gone in my heart lies days ' mad ' bower west with love another time
+seed | when i look at the stars | copy share 0.0 | unique word share 0.85
+text | when i look at the stars of love is quite love been make i'll love i have thou own night fix'd to night antiquity and mind
+seed | my love for data is | copy share 0.0 | unique word share 0.75
+text | my love for data is thy love and i than fears thy love forsworn in be rare gone are lies days ' ' ' than
+
+--- interpretation ---
+final training accuracy is 14.86 percent which is far below the about 40 percent named in the lab
+loss was still falling at epoch 50 so the model is still learning and needs more epochs or a faster setup
+accuracy is measured on the training data only because the lab has no validation split so it does not show how well the model writes new text
+on average 0.0 percent of the four word windows in the generated text exist in the training text
+even the seed taken from the sonnets is not continued like the original so the model has not memorised the text yet
+the apostrophe is a word in the vocabulary because keras does not filter it so it shows up as a word in the output
+greedy argmax gives the same text for the same seed every time so a sampling step would be the next improvement
+words that are not in the vocabulary are dropped from the seed so the last seed only works with the words the model knows
+the text has the style of the sonnets but it is not checked for meaning and some of it is nonsense
+
+
+--- visuals ---
+figures/01_training_accuracy.png | training accuracy per epoch
+figures/02_training_loss.png | training loss per epoch
+figures/03_next_word_probabilities.png | top 10 next word probabilities for the first seed
